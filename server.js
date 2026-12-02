@@ -22,6 +22,16 @@ app.use(corsMiddleware);
 // Serve images statically
 app.use('/public/images', express.static(path.join(__dirname, 'public/images')));
 
+
+// Base URL / Root route
+app.get('/', (req, res) => {
+    res.json({
+        status: 'healthy',
+        message: 'Welcome to MySon API Backend',
+        timestamp: new Date().toISOString()
+    });
+});
+
 // API versioning
 app.use('/api/v1/login', loginRoute);
 app.use('/api/v1/products', productRoutes);
