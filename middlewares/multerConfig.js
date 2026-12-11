@@ -1,10 +1,11 @@
 const multer = require('multer');
 const path = require('path');
 const AppError = require('../utils/errorHandler');
+const uploadDir = require('../config/uploads');
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-        cb(null, path.join(__dirname, '../public/images'));
+        cb(null, uploadDir);
     },
     filename: function (req, file, cb) {
         const ext = path.extname(file.originalname);
@@ -23,4 +24,4 @@ const fileFilter = (req, file, cb) => {
 
 const upload = multer({ storage, fileFilter });
 
-module.exports = upload; 
+module.exports = upload;

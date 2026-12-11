@@ -5,6 +5,7 @@ const AppError = require('../utils/errorHandler');
 const catchAsync = require('../utils/catchAsync');
 const path = require('path');
 const fs = require('fs');
+const uploadDir = require('../config/uploads');
 
 
 // List products with pagination and filtering
@@ -96,7 +97,7 @@ exports.updateProduct = catchAsync(async (req, res, next) => {
         product.images = product.images.filter(img => {
             if (toBeDeleted.includes(img)) {
                 // Delete from disk
-                const imgPath = path.join(__dirname, '../public/images', img);
+                const imgPath = path.join(uploadDir, img);
                 if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath);
                 return false;
             }
@@ -164,7 +165,7 @@ exports.deleteProduct = catchAsync(async (req, res, next) => {
     if (!product) return next(new AppError('Product not found', 404));
     // Delete images from disk
     product.images.forEach(img => {
-        const imgPath = path.join(__dirname, '../public/images', img);
+        const imgPath = path.join(uploadDir, img);
         if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath);
     });
     res.json({ message: 'Product deleted' });
@@ -195,7 +196,7 @@ exports.deleteProductImage = catchAsync(async (req, res, next) => {
     // Remove from array
     product.images = product.images.filter(img => img !== imageName);
     // Delete from disk
-    const imgPath = path.join(__dirname, '../public/images', imageName);
+    const imgPath = path.join(uploadDir, imageName);
     if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath);
     await product.save();
     res.json(product);

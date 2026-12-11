@@ -1,8 +1,8 @@
 require('dotenv').config();
 const express = require('express');
 const fs = require("node:fs")
-const path = require('node:path');
 const connectDB = require('./config/db');
+const uploadDir = require('./config/uploads');
 const errorMiddleware = require('./middlewares/errorMiddleware');
 const corsMiddleware = require('./middlewares/corsMiddleware');
 
@@ -16,11 +16,16 @@ const app = express();
 
 connectDB();
 
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+    console.log(`Created missing upload directory: ${uploadDir}`);
+}
+
 app.use(express.json());
 app.use(corsMiddleware);
 
 // Serve images statically
-app.use('/public/images', express.static(path.join(__dirname, 'public/images')));
+app.use('/public/images', express.static(uploadDir));
 
 // API versioning
 app.use('/api/v1/login', loginRoute);
@@ -36,12 +41,6 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT,
     process.env.NODE_ENV === "development" ? "0.0.0.0" : "127.0.0.1",
     () => {
-        const imagesDir = path.join(__dirname, 'public/images');
-        if (!fs.existsSync(imagesDir)) {
-            fs.mkdirSync(imagesDir, { recursive: true });
-            console.log(`Created missing directory: ${imagesDir}`);
-        }
-
         console.log("Server started @", new Date().toLocaleString("en-GB", {
             hourCycle: "h12",
             timeZone: "Asia/Kolkata"
